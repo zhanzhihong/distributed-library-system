@@ -1,0 +1,137 @@
+syntax = "proto3";
+
+package circulation;
+
+service CirculationService {
+  // ---------- 原有读者操作（保留） ----------
+  rpc BorrowBook(BorrowRequest) returns (BorrowResponse);
+  rpc ReturnBook(ReturnRequest) returns (ReturnResponse);
+  rpc RenewBook(RenewRequest) returns (RenewResponse);
+  rpc GetBorrowingHistory(HistoryRequest) returns (HistoryResponse);
+
+  // ---------- 新增管理员专用操作 ----------
+  rpc AdminBorrowBook(AdminBorrowRequest) returns (BorrowResponse);
+  rpc AdminReturnBook(AdminReturnRequest) returns (ReturnResponse);
+  rpc AdminGetBorrowingHistory(AdminHistoryRequest) returns (HistoryResponse);
+
+  // ---------- 归还申请相关 ----------
+  rpc RequestReturn(RequestReturnRequest) returns (RequestReturnResponse);
+  rpc GetReturnRequests(ReturnRequestsRequest) returns (ReturnRequestsResponse);
+  rpc ApproveReturn(ApproveReturnRequest) returns (ApproveReturnResponse);
+}
+
+// ---------- 原有消息定义 ----------
+message BorrowRequest {
+  string user_id = 1;
+  string isbn = 2;
+}
+
+message BorrowResponse {
+  bool success = 1;
+  string message = 2;
+  string due_date = 3;
+}
+
+message ReturnRequest {
+  string user_id = 1;
+  string isbn = 2;
+}
+
+message ReturnResponse {
+  bool success = 1;
+  string message = 2;
+  double fine = 3;
+}
+
+message RenewRequest {
+  string user_id = 1;
+  string isbn = 2;
+}
+
+message RenewResponse {
+  bool success = 1;
+  string message = 2;
+  string new_due_date = 3;
+}
+
+message HistoryRequest {
+  string user_id = 1;
+  int32 page = 2;
+  int32 size = 3;
+}
+
+message HistoryResponse {
+  repeated BorrowRecord records = 1;
+  int32 total = 2;
+}
+
+message BorrowRecord {
+  string id = 1;
+  string user_id = 2;
+  string isbn = 3;
+  string borrow_date = 4;
+  string due_date = 5;
+  string return_date = 6;
+  string status = 7;     // borrowed / returned / overdue
+}
+
+// ---------- 新增管理员请求消息 ----------
+message AdminBorrowRequest {
+  string user_id = 1;          // 读者ID
+  string isbn = 2;             // 图书ISBN
+  int32 due_days = 3;          // 借阅天数（可选，默认14天）
+  string reservation_id = 4;   // 关联的预约ID（可选）
+}
+
+message AdminReturnRequest {
+  string user_id = 1;          // 读者ID
+  string isbn = 2;             // 图书ISBN
+}
+
+message AdminHistoryRequest {
+  string user_id = 1;          // 读者ID（为空则返回所有用户记录）
+  int32 page = 2;
+  int32 size = 3;
+}
+
+// ---------- 归还申请相关消息 ----------
+message RequestReturnRequest {
+  string user_id = 1;
+  string isbn = 2;
+}
+
+message RequestReturnResponse {
+  bool success = 1;
+  string message = 2;
+  string request_id = 3;
+}
+
+message ReturnRequestsRequest {
+  string status = 1;   // pending / approved / rejected
+  int32 page = 2;
+  int32 size = 3;
+}
+
+message ReturnRequestRecord {
+  string id = 1;
+  string user_id = 2;
+  string isbn = 3;
+  string borrow_id = 4;
+  string status = 5;
+  string created_at = 6;
+}
+
+message ReturnRequestsResponse {
+  repeated ReturnRequestRecord requests = 1;
+  int32 total = 2;
+}
+
+message ApproveReturnRequest {
+  string request_id = 1;
+}
+
+message ApproveReturnResponse {
+  bool success = 1;
+  string message = 2;
+  double fine = 3;
+}

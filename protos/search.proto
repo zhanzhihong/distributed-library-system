@@ -1,0 +1,32 @@
+syntax = "proto3";
+
+package search;
+
+service SearchService {
+  rpc SearchBooks(SearchRequest) returns (SearchResponse);
+  rpc IndexBook(BookDocument) returns (IndexResponse);
+}
+
+message SearchRequest {
+  string query = 1;
+  int32 page = 2;
+  int32 size = 3;
+}
+
+message BookDocument {
+  string isbn = 1;
+  string title = 2;
+  string author = 3;
+  string genre = 4;
+  int32 year = 5;
+}
+
+message SearchResponse {
+  repeated BookDocument results = 1;
+  int32 total = 2;
+}
+
+message IndexResponse {
+  bool success = 1;
+  string message = 2;
+}

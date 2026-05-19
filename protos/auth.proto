@@ -1,0 +1,50 @@
+syntax = "proto3";
+
+package auth;
+
+service AuthService {
+  rpc Register(RegisterRequest) returns (AuthResponse);
+  rpc Login(LoginRequest) returns (AuthResponse);
+  rpc ValidateToken(TokenRequest) returns (TokenValidation);
+  rpc GetUserInfo(UserInfoRequest) returns (UserInfoResponse);
+}
+
+message RegisterRequest {
+  string email = 1;
+  string password = 2;
+  string full_name = 3;
+}
+
+message LoginRequest {
+  string email = 1;
+  string password = 2;
+}
+
+message AuthResponse {
+  bool success = 1;
+  string access_token = 2;
+  string message = 3;
+}
+
+message TokenRequest {
+  string token = 1;
+}
+
+message TokenValidation {
+  bool valid = 1;
+  string user_id = 2;
+  string role = 3;
+}
+
+message UserInfoRequest {
+  string user_id = 1;
+}
+
+message UserInfoResponse {
+  string user_id = 1;
+  string email = 2;
+  string full_name = 3;
+  string role = 4;
+  string status = 5;
+  string card_number = 6;
+}

@@ -1,0 +1,42 @@
+syntax = "proto3";
+package report;
+
+service ReportService {
+  rpc GetFinesReport(FinesRequest) returns (FinesResponse);
+  rpc RecordVisit(VisitRequest) returns (VisitResponse);
+  rpc GetVisitReport(VisitReportRequest) returns (VisitReportResponse);
+}
+
+message FinesRequest {}  // 可加时间范围，这里先返回所有
+
+message FinesRecord {
+  string user_id = 1;
+  string email = 2;
+  double total_fine = 3;
+}
+
+message FinesResponse {
+  repeated FinesRecord records = 1;
+}
+
+message VisitRequest {
+  string user_id = 1;
+}
+
+message VisitResponse {
+  bool success = 1;
+}
+
+message VisitReportRequest {
+  string start_date = 1;  // 格式 YYYY-MM-DD
+  string end_date = 2;
+}
+
+message VisitRecord {
+  string date = 1;
+  int32 count = 2;
+}
+
+message VisitReportResponse {
+  repeated VisitRecord daily_visits = 1;
+}

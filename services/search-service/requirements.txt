@@ -1,0 +1,4 @@
+grpcio==1.80.0
+protobuf==4.25.2
+elasticsearch==8.11.0
+kafka-python==2.0.2

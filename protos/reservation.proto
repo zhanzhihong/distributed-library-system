@@ -1,0 +1,80 @@
+syntax = "proto3";
+
+package reservation;
+
+service ReservationService {
+  // ---------- 原有方法 ----------
+  rpc Reserve(ReserveRequest) returns (ReserveResponse);
+  rpc CancelReservation(CancelRequest) returns (CancelResponse);
+  rpc GetUserReservations(UserReservationsRequest) returns (UserReservationsResponse);
+  rpc CheckAndNotify(CheckRequest) returns (CheckResponse);
+
+  // ---------- 新增管理员方法 ----------
+  rpc AdminGetReservations(AdminReservationsRequest) returns (UserReservationsResponse);
+  rpc FulfillReservation(FulfillRequest) returns (FulfillResponse);
+}
+
+// ---------- 原有消息定义 ----------
+message ReserveRequest {
+  string user_id = 1;
+  string isbn = 2;
+}
+
+message ReserveResponse {
+  bool success = 1;
+  string message = 2;
+  string reservation_id = 3;
+}
+
+message CancelRequest {
+  string reservation_id = 1;
+  string user_id = 2;
+}
+
+message CancelResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message UserReservationsRequest {
+  string user_id = 1;
+  int32 page = 2;
+  int32 size = 3;
+}
+
+message ReservationRecord {
+  string id = 1;
+  string user_id = 2;
+  string isbn = 3;
+  string status = 4;          // waiting / fulfilled / cancelled / expired
+  string created_at = 5;
+  string fulfilled_at = 6;
+}
+
+message UserReservationsResponse {
+  repeated ReservationRecord reservations = 1;
+  int32 total = 2;
+}
+
+message CheckRequest {
+  string isbn = 1;
+}
+
+message CheckResponse {
+  bool notified = 1;
+}
+
+// ---------- 新增管理员请求/响应消息 ----------
+message AdminReservationsRequest {
+  string status = 1;  // 过滤状态，例如 "waiting"，空字符串表示全部
+  int32 page = 2;
+  int32 size = 3;
+}
+
+message FulfillRequest {
+  string reservation_id = 1;
+}
+
+message FulfillResponse {
+  bool success = 1;
+}
